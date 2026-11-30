@@ -8,9 +8,11 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.14.0",
     "certifi>=2024.8.30",
     "dnspython>=2.9.2",
     "fastapi>=0.165.0",
+    "google-genai>=3.6.1",
     "httpx>=0.28.1",
     "uvicorn>=0.54.0",
 ]
