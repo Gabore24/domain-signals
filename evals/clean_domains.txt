@@ -1,0 +1,23 @@
+# Well-known legitimate domains, labelled "clean".
+# Some are deliberately "phishing-shaped" (login pages, brand names, young-looking certs)
+# so the agent can't just answer "big brand = clean".
+google.com
+wikipedia.org
+github.com
+microsoft.com
+apple.com
+paypal.com
+amazon.com
+cloudflare.com
+mozilla.org
+python.org
+stackoverflow.com
+bbc.co.uk
+revolut.com
+trading212.com
+booking.com
+login.microsoftonline.com
+accounts.google.com
+signin.aws.amazon.com
+letsencrypt.org
+infostud.com

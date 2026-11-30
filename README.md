@@ -41,12 +41,50 @@ Each source also has its own endpoint: `/dns/`, `/tls/`, `/http/`, `/blocklist/`
 - Tests never touch the network: the HTTP client, DNS resolver and clock are passed in, so
   tests can use fake ones.
 
+## Phishing agent
+
+`agent.py` puts an LLM on top of the collectors. The model gets the domain and one tool
+per source, decides which to call, then must call `submit_verdict` with a fixed form:
+`phishing` / `suspicious` / `clean`, a confidence and short reasons.
+
+- **Manual loop**, so every step can be limited and logged: max 8 model turns, tools run
+  in parallel, results go back in one message.
+- **Tools take no input.** They always check the requested domain, so text on a hostile
+  page (prompt injection) can't make the server fetch other hosts.
+- **Two engines** behind one small interface (`engines.py`): Gemini (free tier, default)
+  and Claude. Waits and retries when the API says 429 or 503.
+- **Trace:** every model turn (tokens), tool call (status, time, data) and verdict is
+  written to `traces/*.jsonl`.
+
+### Evaluation
+
+`evals/run_eval.py` runs the agent on labelled domains: hand-picked legitimate sites, and
+a random sample of the live phishing blocklist. Since the phishing sample comes *from*
+the blocklist, `--no-blocklist` removes that tool so the score reflects DNS, TLS and HTTP
+alone.
+
+First run (2026-11-30, `gemini-3.5-flash-lite`, `--no-blocklist`, 10 phishing + 20 clean):
+**29 / 30 correct**, 9 of 10 phishing domains flagged, 0 false alarms.
+
+Known limits of this number:
+- One run per domain. The same domain got `clean` in one run and `suspicious` in the
+  next, so repeated runs are needed to measure stability.
+- The clean set is mostly famous brands the model may simply recognise. Lesser-known
+  legitimate domains would be a harder, fairer test.
+- 30 domains is a small sample.
+
 ## Run
 
 ```
 uv sync
 uv run domain-signals    # API docs at http://localhost:8000/docs
-uv run pytest
+uv run pytest            # no network, no API key needed
+```
+
+Agent and eval need `GEMINI_API_KEY` (free at aistudio.google.com) in a `.env` file:
+
+```
+uv run --env-file .env python evals/run_eval.py --no-blocklist --clean 20
 ```
 
 Or with Docker: `docker build -t domain-signals .` then `docker run -p 8000:8000 domain-signals`.
