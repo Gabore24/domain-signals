@@ -84,6 +84,7 @@ uv run pytest            # no network, no API key needed
 Agent and eval need `GEMINI_API_KEY` (free at aistudio.google.com) in a `.env` file:
 
 ```
+uv run domain-signals paypal.com    # one domain: prints the verdict, trace goes to traces/
 uv run --env-file .env python evals/run_eval.py --no-blocklist --clean 20
 ```
 
